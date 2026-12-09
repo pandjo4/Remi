@@ -1,5 +1,137 @@
-<!doctype html><html lang="bs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>REMI — Card Table</title><link rel="stylesheet" href="style.css"></head><body><div class="ambient"></div><header><a class="brand" href="#"><span class="brand-mark">R</span><span>REMI<small>THE CLASSIC CARD GAME</small></span></a><div class="header-right"><span class="online-dot"></span><span>ONLINE TABLE</span></div></header><main>
-<section id="home" class="screen active"><div class="hero"><div class="eyebrow">STRATEGIJA · SREĆA · DRUŠTVO</div><h1>Vrijeme je za<br><em>jednu partiju.</em></h1><p>Klasični remi. Pametni protivnici. Prijatelji za stolom.</p></div><div class="home-grid"><article class="mode-card featured"><div class="card-icon">♠</div><div class="tag">IGRAJ ODMAH</div><h2>Solo igra</h2><p>Treniraj protiv botova u tri različita nivoa težine.</p><div class="field-row"><label>Broj protivnika<select id="bot-count"><option value="1">1 bot · Duel</option><option value="2">2 bota · Trio</option><option value="3" selected>3 bota · Puni sto</option></select></label><label>Težina<select id="bot-level"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></label></div><button id="solo-start" class="btn primary">Započni solo partiju <span>→</span></button></article><article class="mode-card"><div class="card-icon">♣</div><div class="tag">IGRAJ S PRIJATELJIMA</div><h2>Multiplayer</h2><p>Kreiraj privatnu sobu ili se pridruži prijateljima pomoću koda.</p><label class="full-label">Tvoje ime<input id="player-name" maxlength="18" placeholder="Unesi ime" value="Igrač"></label><div class="room-actions"><button id="create-room" class="btn primary">Kreiraj sobu</button><div class="join-row"><input id="join-code" maxlength="5" placeholder="KOD SOBE"><button id="join-room" class="btn secondary">Pridruži se</button></div></div></article></div><div class="rules-note"><span>✦</span> Standardna pravila: 108 karata · 51 za otvaranje · 2–4 igrača</div></section>
-<section id="lobby" class="screen"><button class="back" id="back-home">← Nazad</button><div class="lobby-panel"><div class="eyebrow">PRIVATNA SOBA</div><h1>Sto je spreman.</h1><p class="muted">Pošalji kod prijateljima i sačekaj da se pridruže.</p><div class="invite-code"><span id="room-code">-----</span><div class="invite-buttons"><button id="copy-code" class="btn secondary">Kopiraj kod</button><button id="copy-link" class="btn secondary">Kopiraj pozivni link</button></div></div><div id="players-list" class="players-list"></div><div class="lobby-footer"><span id="lobby-status">Čeka se još igrača…</span><button id="start-online" class="btn primary">Započni partiju →</button></div></div></section>
-<section id="table" class="screen"><div class="table-top"><button id="leave-game" class="back">← Izlaz</button><div class="table-title"><span class="eyebrow">REMI · RUNDA <b id="round-number">1</b></span><h2>Card Table</h2></div><div class="score-pill">Tvoj rezultat <b id="my-score">0</b></div></div><div id="opponents" class="opponents"></div><div class="felt"><div class="felt-label">KOMBINACIJE NA STOLU</div><div id="meld-area" class="meld-area"><div class="empty-table">Ovdje će se pojaviti izložene kombinacije</div></div><div class="piles"><div class="pile-wrap"><div class="pile-title">ŠPIL <span id="stock-count">0</span></div><button id="draw-stock" class="playing-card back-card"><span>✦</span></button></div><div class="pile-wrap"><div class="pile-title">ODBAČENE</div><button id="draw-discard" class="playing-card discard-pile"></button></div></div></div><div class="turn-banner" id="turn-banner">Tvoj potez — izvuci kartu.</div><div class="hand-panel"><div class="hand-heading"><div><span class="eyebrow">TVOJE KARTE</span><h3>Ruka <small id="hand-count">0 karata</small></h3></div><div class="hand-actions"><button id="meld-btn" class="btn secondary">Položi kombinaciju</button><button id="layoff-btn" class="btn secondary">Dodaj na sto</button><button id="discard-btn" class="btn primary">Odbaci odabranu</button></div></div><div id="hand" class="hand"></div></div><div class="game-log" id="game-log"></div></section>
-</main><div id="toast" class="toast"></div><script src="/socket.io/socket.io.js"></script><script src="game.js"></script><script src="app.js"></script></body></html>
+<!doctype html>
+<html lang="bs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d1714">
+<title>REMI — Card Table</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="ambient"></div>
+<div id="conn-banner" class="conn-banner">Veza prekinuta — povezivanje…</div>
+<header>
+  <a class="brand" href="/"><span class="brand-mark">R</span><span>REMI<small>THE CLASSIC CARD GAME</small></span></a>
+  <div class="header-right">
+    <button id="rules-btn" class="icon-btn" title="Pravila">?</button>
+    <button id="sound-btn" class="icon-btn" title="Zvuk">🔊</button>
+  </div>
+</header>
+<main>
+<section id="home" class="screen active">
+  <div class="hero">
+    <div class="eyebrow">STRATEGIJA · SREĆA · DRUŠTVO</div>
+    <h1>Vrijeme je za<br><em>jednu partiju.</em></h1>
+    <p>Klasični remi sa 108 karata. Pametni botovi i prijatelji za stolom.</p>
+  </div>
+  <div id="resume-box" class="resume-box" hidden>
+    <span>Imaš nedovršenu solo partiju.</span>
+    <button id="resume-solo" class="btn primary">Nastavi</button>
+  </div>
+  <div class="home-grid">
+    <article class="mode-card featured">
+      <div class="card-icon">♠</div><div class="tag">IGRAJ ODMAH</div>
+      <h2>Solo igra</h2>
+      <p>Treniraj protiv botova u tri nivoa težine.</p>
+      <div class="field-row three">
+        <label>Protivnika<select id="bot-count"><option value="1">1 · Duel</option><option value="2">2 · Trio</option><option value="3" selected>3 · Puni sto</option></select></label>
+        <label>Težina<select id="bot-level"><option value="easy">Lako</option><option value="medium" selected>Srednje</option><option value="hard">Teško</option></select></label>
+        <label>Igra se do<select id="solo-limit"><option value="0">1 runda</option><option value="101">101 b</option><option value="201" selected>201 b</option><option value="301">301 b</option></select></label>
+      </div>
+      <button id="solo-start" class="btn primary wide">Započni solo partiju <span>→</span></button>
+    </article>
+    <article class="mode-card">
+      <div class="card-icon">♣</div><div class="tag">IGRAJ S PRIJATELJIMA</div>
+      <h2>Multiplayer</h2>
+      <p>Napravi privatnu sobu ili se pridruži kodom. Možeš dodati i botove.</p>
+      <label class="full-label">Tvoje ime<input id="player-name" maxlength="16" placeholder="Unesi ime" autocomplete="nickname"></label>
+      <div class="room-actions">
+        <button id="create-room" class="btn primary wide">Kreiraj sobu</button>
+        <div class="join-row"><input id="join-code" maxlength="5" placeholder="KOD SOBE" autocapitalize="characters"><button id="join-room" class="btn secondary">Pridruži se</button></div>
+      </div>
+    </article>
+  </div>
+  <div class="rules-note"><span>✦</span> 108 karata · 51 za otvaranje · 2–4 igrača · <a href="#" id="rules-link">pravila igre</a></div>
+</section>
+
+<section id="lobby" class="screen">
+  <button class="back" id="back-home">← Napusti sobu</button>
+  <div class="lobby-panel">
+    <div class="eyebrow">PRIVATNA SOBA</div>
+    <h1>Sto je spreman.</h1>
+    <p class="muted">Pošalji kod prijateljima ili dodaj botove.</p>
+    <div class="invite-code"><span id="room-code">-----</span>
+      <div class="invite-buttons"><button id="copy-code" class="btn secondary">Kopiraj kod</button><button id="copy-link" class="btn secondary">Kopiraj link</button></div>
+    </div>
+    <div id="players-list" class="players-list"></div>
+    <div id="host-controls" class="host-controls">
+      <label>Igra se do<select id="set-limit"><option value="0">1 runda</option><option value="101">101 b</option><option value="201">201 b</option><option value="301">301 b</option></select></label>
+      <label>Vrijeme za potez<select id="set-time"><option value="0">Bez limita</option><option value="45">45 s</option><option value="90">90 s</option><option value="120">120 s</option></select></label>
+      <label>Dodaj bota<span class="inline"><select id="add-level"><option value="easy">Lako</option><option value="medium" selected>Srednje</option><option value="hard">Teško</option></select><button id="add-bot" class="btn secondary">+ Bot</button></span></label>
+    </div>
+    <div id="guest-info" class="muted small"></div>
+    <div class="lobby-footer"><span id="lobby-status">Čeka se još igrača…</span><button id="start-online" class="btn primary">Započni partiju →</button></div>
+  </div>
+</section>
+
+<section id="table" class="screen">
+  <div class="table-top">
+    <button id="leave-game" class="back">← Izlaz</button>
+    <div class="table-title"><span class="eyebrow">RUNDA <b id="round-number">1</b> · <span id="limit-label"></span></span></div>
+    <button id="scores-btn" class="score-pill">Bodovi <b id="my-score">0</b></button>
+  </div>
+  <div id="opponents" class="opponents"></div>
+  <div class="felt">
+    <div class="felt-label">KOMBINACIJE NA STOLU</div>
+    <div id="meld-area" class="meld-area"></div>
+    <div class="piles">
+      <div class="pile-wrap"><div class="pile-title">ŠPIL <span id="stock-count">0</span></div><button id="draw-stock" class="pile back-card"><span>✦</span></button></div>
+      <div class="pile-wrap"><div class="pile-title">ODBAČENE <span id="discard-count">0</span></div><button id="draw-discard" class="pile discard-pile"></button></div>
+    </div>
+  </div>
+  <div id="staging" class="staging" hidden></div>
+  <div class="turn-banner"><span id="turn-banner"></span><b id="timer"></b></div>
+  <div class="hand-panel">
+    <div class="hand-heading">
+      <div><span class="eyebrow">TVOJE KARTE</span><h3>Ruka <small id="hand-count">0 karata</small></h3><div id="sel-info" class="sel-info"></div></div>
+      <div class="sort-row"><button id="sort-suit" class="mini-btn">Boja</button><button id="sort-rank" class="mini-btn">Rang</button><button id="sort-group" class="mini-btn">Grupiši</button></div>
+    </div>
+    <div id="hand" class="hand"></div>
+    <div class="hand-actions">
+      <button id="meld-btn" class="btn secondary">Položi kombinaciju</button>
+      <button id="undo-btn" class="btn ghost">↶ Poništi</button>
+      <button id="discard-btn" class="btn primary">Odbaci odabranu</button>
+    </div>
+    <div class="hint">Klikni kartu da je označiš · klik na kombinaciju na stolu dodaje označene karte · dupli klik odbacuje.</div>
+  </div>
+  <div class="game-log" id="game-log"></div>
+</section>
+</main>
+
+<div id="round-modal" class="modal" hidden><div class="modal-box" id="round-box"></div></div>
+<div id="rules-modal" class="modal" hidden><div class="modal-box rules">
+  <button class="modal-x" data-close="rules-modal">✕</button>
+  <h2>Pravila igre</h2>
+  <ul>
+    <li><b>Špil:</b> 2 špila + 4 džokera (108 karata). Svako dobija 14 karata, prvi igrač 15 (on ne izvlači, samo odbacuje).</li>
+    <li><b>Potez:</b> izvuci kartu (iz špila ili odbačenu), iznesi kombinacije / dodaj karte na sto, pa odbaci jednu kartu.</li>
+    <li><b>Grupa:</b> 3–4 karte istog ranga, sve različite boje.</li>
+    <li><b>Niz:</b> 3+ uzastopnih karata iste boje. As je nizak (A-2-3) ili visok (Q-K-A); nema K-A-2.</li>
+    <li><b>Džoker:</b> zamjenjuje bilo koju kartu, najviše jedan po kombinaciji. Vrijedi koliko karta koju zamjenjuje. Možeš ga zamijeniti pravom kartom sa stola — ali ga moraš odmah iskoristiti. Džoker se ne može uzeti iz odbačenih i ne možeš zatvoriti džokerom.</li>
+    <li><b>Otvaranje:</b> prvo iznošenje mora imati zbir <b>51+</b> bodova (u jednom potezu, može više kombinacija). Dok se ne otvoriš ne možeš dodavati na sto.</li>
+    <li><b>Odbačena karta:</b> možeš je uzeti samo ako je odmah iskoristiš (otvaranje ili dodavanje/kombinacija) — igra to provjerava umjesto tebe.</li>
+    <li><b>Bodovi karata:</b> 2–10 po broju, J/Q/K = 10, As = 11 (u nizu A-2-3 = 1), džoker u ruci = 25.</li>
+    <li><b>Zatvaranje:</b> runda se završava kad odbaciš zadnju kartu (moraš zadržati kartu za odbacivanje). Ostali dobijaju kaznene bodove: zbir karata u ruci, a ko se nije otvorio <b>100</b>.</li>
+    <li><b>Zatvaranje iz ruke:</b> ako se otvoriš i zatvoriš u istom potezu, svi kazneni bodovi se <b>duplaju</b>.</li>
+    <li><b>Kraj partije:</b> igra se do dogovorenog broja bodova; ko prvi dostigne limit gubi kraj, pobjeđuje onaj s najmanje bodova.</li>
+    <li><b>Poništi:</b> dugme ↶ vraća tvoj potez na početak (poslije izvlačenja) ako zapneš.</li>
+    <li><b>Online:</b> ako ti pukne veza, vrati se na stranicu — nastavljaš gdje si stao. Dok te nema, bot igra umjesto tebe.</li>
+  </ul>
+</div></div>
+<div id="toast" class="toast"></div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="game.js"></script>
+<script src="bot.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
