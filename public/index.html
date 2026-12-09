@@ -4,14 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0d1714">
-<title>REMI — Card Table</title>
+<meta name="description" content="Remi (rummy 51) online: igraj protiv botova ili sa prijateljima.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d1714'/%3E%3Ctext x='32' y='44' font-size='38' text-anchor='middle' fill='%23d8b875'%3E%E2%99%A0%3C/text%3E%3C/svg%3E">
+<title>Remi | Online kartaška igra</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="ambient"></div>
-<div id="conn-banner" class="conn-banner">Veza prekinuta — povezivanje…</div>
+<div id="conn-banner" class="conn-banner">Veza prekinuta, povezivanje…</div>
 <header>
-  <a class="brand" href="/"><span class="brand-mark">R</span><span>REMI<small>THE CLASSIC CARD GAME</small></span></a>
+  <a class="brand" href="/"><span class="brand-mark">R</span><span>REMI<small>KLASIČNA KARTAŠKA IGRA</small></span></a>
   <div class="header-right">
     <button id="rules-btn" class="icon-btn" title="Pravila">?</button>
     <button id="sound-btn" class="icon-btn" title="Zvuk">🔊</button>
@@ -45,13 +47,14 @@
       <h2>Multiplayer</h2>
       <p>Napravi privatnu sobu ili se pridruži kodom. Možeš dodati i botove.</p>
       <label class="full-label">Tvoje ime<input id="player-name" maxlength="16" placeholder="Unesi ime" autocomplete="nickname"></label>
+      <div id="net-status" class="net-status">Povezivanje sa serverom…</div>
       <div class="room-actions">
         <button id="create-room" class="btn primary wide">Kreiraj sobu</button>
         <div class="join-row"><input id="join-code" maxlength="5" placeholder="KOD SOBE" autocapitalize="characters"><button id="join-room" class="btn secondary">Pridruži se</button></div>
       </div>
     </article>
   </div>
-  <div class="rules-note"><span>✦</span> 108 karata · 51 za otvaranje · 2–4 igrača · <a href="#" id="rules-link">pravila igre</a></div>
+  <div class="rules-note"><span>✦</span> 108 karata · 51 za otvaranje · 2-4 igrača · <a href="#" id="rules-link">pravila igre</a></div>
 </section>
 
 <section id="lobby" class="screen">
@@ -94,7 +97,7 @@
   <div class="hand-panel">
     <div class="hand-heading">
       <div><span class="eyebrow">TVOJE KARTE</span><h3>Ruka <small id="hand-count">0 karata</small></h3><div id="sel-info" class="sel-info"></div></div>
-      <div class="sort-row"><button id="sort-suit" class="mini-btn">Boja</button><button id="sort-rank" class="mini-btn">Rang</button><button id="sort-group" class="mini-btn">Grupiši</button></div>
+      <div class="sort-row"><button id="sort-suit" class="mini-btn">Boja</button><button id="sort-rank" class="mini-btn">Rang</button><button id="sort-group" class="mini-btn">Grupiši</button><button id="mv-left" class="mini-btn" title="Pomjeri označenu kartu ulijevo">◀</button><button id="mv-right" class="mini-btn" title="Pomjeri označenu kartu udesno">▶</button></div>
     </div>
     <div id="hand" class="hand"></div>
     <div class="hand-actions">
@@ -102,7 +105,7 @@
       <button id="undo-btn" class="btn ghost">↶ Poništi</button>
       <button id="discard-btn" class="btn primary">Odbaci odabranu</button>
     </div>
-    <div class="hint">Klikni kartu da je označiš · klik na kombinaciju na stolu dodaje označene karte · dupli klik odbacuje.</div>
+    <div class="hint">Klikni kartu da je označiš (◀ ▶ je pomjeraju) · klik na kombinaciju na stolu dodaje označene karte · dupli klik odbacuje.</div>
   </div>
   <div class="game-log" id="game-log"></div>
 </section>
@@ -115,17 +118,17 @@
   <ul>
     <li><b>Špil:</b> 2 špila + 4 džokera (108 karata). Svako dobija 14 karata, prvi igrač 15 (on ne izvlači, samo odbacuje).</li>
     <li><b>Potez:</b> izvuci kartu (iz špila ili odbačenu), iznesi kombinacije / dodaj karte na sto, pa odbaci jednu kartu.</li>
-    <li><b>Grupa:</b> 3–4 karte istog ranga, sve različite boje.</li>
+    <li><b>Grupa:</b> 3-4 karte istog ranga, sve različite boje.</li>
     <li><b>Niz:</b> 3+ uzastopnih karata iste boje. As je nizak (A-2-3) ili visok (Q-K-A); nema K-A-2.</li>
-    <li><b>Džoker:</b> zamjenjuje bilo koju kartu, najviše jedan po kombinaciji. Vrijedi koliko karta koju zamjenjuje. Možeš ga zamijeniti pravom kartom sa stola — ali ga moraš odmah iskoristiti. Džoker se ne može uzeti iz odbačenih i ne možeš zatvoriti džokerom.</li>
+    <li><b>Džoker:</b> zamjenjuje bilo koju kartu, najviše jedan po kombinaciji. Vrijedi koliko karta koju zamjenjuje. Možeš ga zamijeniti pravom kartom sa stola, ali ga moraš odmah iskoristiti. Džoker se ne može uzeti iz odbačenih i ne možeš zatvoriti džokerom.</li>
     <li><b>Otvaranje:</b> prvo iznošenje mora imati zbir <b>51+</b> bodova (u jednom potezu, može više kombinacija). Dok se ne otvoriš ne možeš dodavati na sto.</li>
-    <li><b>Odbačena karta:</b> možeš je uzeti samo ako je odmah iskoristiš (otvaranje ili dodavanje/kombinacija) — igra to provjerava umjesto tebe.</li>
-    <li><b>Bodovi karata:</b> 2–10 po broju, J/Q/K = 10, As = 11 (u nizu A-2-3 = 1), džoker u ruci = 25.</li>
+    <li><b>Odbačena karta:</b> možeš je uzeti samo ako je odmah iskoristiš (otvaranje ili dodavanje/kombinacija), igra to provjerava umjesto tebe.</li>
+    <li><b>Bodovi karata:</b> 2-10 po broju, J/Q/K = 10, As = 11 (u nizu A-2-3 = 1), džoker u ruci = 25.</li>
     <li><b>Zatvaranje:</b> runda se završava kad odbaciš zadnju kartu (moraš zadržati kartu za odbacivanje). Ostali dobijaju kaznene bodove: zbir karata u ruci, a ko se nije otvorio <b>100</b>.</li>
     <li><b>Zatvaranje iz ruke:</b> ako se otvoriš i zatvoriš u istom potezu, svi kazneni bodovi se <b>duplaju</b>.</li>
-    <li><b>Kraj partije:</b> igra se do dogovorenog broja bodova; ko prvi dostigne limit gubi kraj, pobjeđuje onaj s najmanje bodova.</li>
+    <li><b>Kraj partije:</b> igra se do dogovorenog broja bodova. Kad neko dostigne limit, partija se završava, a pobjeđuje onaj s najmanje bodova.</li>
     <li><b>Poništi:</b> dugme ↶ vraća tvoj potez na početak (poslije izvlačenja) ako zapneš.</li>
-    <li><b>Online:</b> ako ti pukne veza, vrati se na stranicu — nastavljaš gdje si stao. Dok te nema, bot igra umjesto tebe.</li>
+    <li><b>Online:</b> ako ti pukne veza, vrati se na stranicu, nastavljaš gdje si stao. Dok te nema, bot igra umjesto tebe.</li>
   </ul>
 </div></div>
 <div id="toast" class="toast"></div>

@@ -1,4 +1,4 @@
-# REMI — Solo + Online Multiplayer
+# REMI: Solo + Online Multiplayer
 
 Remi (rummy 51) u browseru: Node.js + Express + Socket.IO. Spremno za GitHub + Render.
 
@@ -18,7 +18,7 @@ npm test       # unit testovi pravila + simulacija stotina bot partija
 ## Pravila
 - 108 karata (2 špila + 4 džokera). 14 karata po igraču, prvi igrač 15 (ne izvlači, samo odbacuje); prvi igrač se mijenja svaku rundu.
 - Potez: izvuci (špil ili odbačena) → iznesi/dodaj → odbaci kartu.
-- Grupa: 3–4 karte istog ranga, različite boje. Niz: 3+ uzastopnih iste boje; As nizak ili visok, nema K-A-2.
+- Grupa: 3-4 karte istog ranga, različite boje. Niz: 3+ uzastopnih iste boje; As nizak ili visok, nema K-A-2.
 - Džoker: najviše 1 po kombinaciji, vrijedi koliko karta koju zamjenjuje; može se zamijeniti pravom kartom sa stola (mora se odmah iskoristiti); ne uzima se iz odbačenih; ne možeš zatvoriti džokerom.
 - Otvaranje: **51+ boda zbirom svih kombinacija iznesenih u istom potezu**. Prije otvaranja nema dodavanja na sto.
 - Odbačenu kartu smiješ uzeti samo ako je odmah iskoristiš (server to provjerava).
@@ -37,10 +37,16 @@ Konstante za prilagođavanje pravila su na vrhu `public/game.js` (`OPEN_MIN`, `O
 - **Interfejs:** prave karte, sortiranje (boja / rang / pametno grupisanje), prevlačenje karata, staging otvaranja sa brojačem bodova, klik na sto za dodavanje, pregled bodova po rundama, zvuk, pravila u igri, nastavak solo partije poslije osvježavanja, mobilni prikaz.
 
 ## Struktura
-- `server.js` — sobe, Socket.IO, botovi i tajmeri na serveru.
-- `public/game.js` — engine pravila (dijele ga server i klijent).
-- `public/bot.js` — botovi.
-- `public/app.js`, `index.html`, `style.css` — interfejs.
-- `test/` — testovi pravila i simulacija.
+- `server.js`: sobe, Socket.IO, botovi i tajmeri na serveru.
+- `public/game.js`: engine pravila (dijele ga server i klijent).
+- `public/bot.js`: botovi.
+- `public/app.js`, `index.html`, `style.css`: interfejs.
+- `test/`: testovi pravila i simulacija.
 
 Sobe su u memoriji: restart servera briše aktivne partije.
+
+## v2.1
+- Uklonjene sve duge crte iz imena igre i tekstova, ispravljen tekst pravila o kraju partije.
+- Ispravljen bug: stranica se na svaki potez botova vraćala na vrh i ponovo pokretala animaciju.
+- Status servera na početnoj (Render free plan se "budi"), dugmad ◀ ▶ za premještanje karata (radi i na mobitelu), Esc zatvara prozore, ikona stranice, poboljšan izgled karata i mobilnih dugmadi.
+- Server više ne kešira fajlove 5 minuta, pa prijatelji odmah dobijaju novu verziju poslije deploya.

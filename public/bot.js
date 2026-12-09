@@ -1,4 +1,4 @@
-/* REMI botovi — dijele engine sa serverom i klijentom (UMD). nextAction() vraća jednu akciju. */
+/* REMI botovi, dijele engine sa serverom i klijentom (UMD). nextAction() vraća jednu akciju. */
 (function (root) {
 'use strict';
 const G = root.RemiGame || (typeof require !== 'undefined' ? require('./game.js') : null);

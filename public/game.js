@@ -1,4 +1,4 @@
-/* REMI engine — zajednički za server i klijent (UMD). Čista logika, bez UI-a. */
+/* REMI engine, zajednički za server i klijent (UMD). Čista logika, bez UI-a. */
 (function (root) {
 'use strict';
 const SUITS = ['♥', '♦', '♣', '♠'];
@@ -176,7 +176,7 @@ function endRound(s, winner) {
     const min = Math.min(...s.scores), tops = s.scores.map((x, i) => x === min ? i : -1).filter(i => i >= 0);
     s.champion = tops.includes(winner) ? winner : tops[0]; s.championTied = tops.length > 1;
   }
-  say(s, winner === null ? 'Runda je završena neriješeno (nestalo karata).' : `${s.names[winner]} je zatvorio rundu${fromHand ? ' iz ruke — dupli bodovi!' : '.'}`);
+  say(s, winner === null ? 'Runda je završena neriješeno (nestalo karata).' : `${s.names[winner]} je zatvorio rundu${fromHand ? ' iz ruke, dupli bodovi!' : '.'}`);
 }
 function view(s, viewer) {
   const v = { ...s };
@@ -243,7 +243,7 @@ function applyAction(state, p, a) {
     const total = analyses.reduce((x, r) => x + r.value, 0);
     if (!s.opened[p] && total < OPEN_MIN) return ERR(`Za otvaranje treba najmanje ${OPEN_MIN} bodova, imaš ${total}.`);
     const left = hand.filter(c => !all.includes(c.id));
-    if (badLeftover(left)) return ERR(left.length ? 'Ne možeš ostati samo sa džokerom — zadrži drugu kartu za zatvaranje.' : 'Moraš zadržati bar jednu kartu za odbacivanje (zatvaraš odbacivanjem).');
+    if (badLeftover(left)) return ERR(left.length ? 'Ne možeš ostati samo sa džokerom. Zadrži drugu kartu za zatvaranje.' : 'Moraš zadržati bar jednu kartu za odbacivanje (zatvaraš odbacivanjem).');
     removeIds(hand, all);
     analyses.forEach(r => s.melds.push({ id: `m${s.meldSeq++}`, owner: p, ...r }));
     if (!s.opened[p]) { s.opened[p] = true; s.openedThisTurn = true; }
@@ -291,7 +291,7 @@ function applyAction(state, p, a) {
     const card = hand.find(c => c.id === a.cardId);
     if (!card) return ERR('Odaberi kartu za odbacivanje.');
     const pending = hand.find(c => s.mustUse.includes(c.id));
-    if (pending) return ERR(s.drawnFrom === 'discard' && pending.id === s.mustUse[0] ? 'Uzeo si odbačenu kartu — moraš je iskoristiti prije odbacivanja (ili poništi potez).' : 'Džoker sa stola moraš iskoristiti prije odbacivanja (ili poništi potez).');
+    if (pending) return ERR(s.drawnFrom === 'discard' && pending.id === s.mustUse[0] ? 'Uzeo si odbačenu kartu. Moraš je iskoristiti prije odbacivanja (ili poništi potez).' : 'Džoker sa stola moraš iskoristiti prije odbacivanja (ili poništi potez).');
     if (hand.length === 1 && card.joker) return ERR('Ne možeš zatvoriti džokerom.');
     hand.splice(hand.indexOf(card), 1); s.discard.push(card);
     if (!hand.length) { endRound(s, p); return { ok: true, state: s }; }

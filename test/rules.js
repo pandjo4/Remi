@@ -65,4 +65,28 @@ t('maliciozni unos ne ruši engine', () => {
   for (const a of [null, 5, {}, { type: 'meld' }, { type: 'meld', melds: 'x' }, { type: 'meld', melds: [[1, 2, 3]] }, { type: 'layoff', meldId: {}, cardIds: 'a' }, { type: 'discard', cardId: {} }, { type: 'swap' }])
     assert.doesNotThrow(() => { const r = G.applyAction(s, 0, a); assert(!r.ok); });
 });
+t('dodavanje: As visoko na Q-K, 4. karta na grupu, 5. ne', () => {
+  const s = mk(); s.opened[0] = true;
+  s.melds = [{ id: 'm1', owner: 1, ...G.analyze([C('J', '♥'), C('Q', '♥'), C('K', '♥')]) }, { id: 'm2', owner: 1, ...G.analyze([C('7', '♥'), C('7', '♦'), C('7', '♣')]) }];
+  s.hands[0] = [C('A', '♥'), C('7', '♠'), C('7', '♥', 'x2'), C('2', '♠')];
+  let r = G.applyAction(s, 0, { type: 'layoff', meldId: 'm1', cardIds: ['A♥'] }); assert(r.ok, r.error);
+  r = G.applyAction(r.state, 0, { type: 'layoff', meldId: 'm2', cardIds: ['7♠'] }); assert(r.ok, r.error);
+  assert(!G.applyAction(r.state, 0, { type: 'layoff', meldId: 'm2', cardIds: ['x2'] }).ok);
+});
+t('džoker u grupi: zamjena samo kartom čija boja fali', () => {
+  const s = mk(); s.opened[0] = true;
+  s.melds = [{ id: 'm1', owner: 1, ...G.analyze([C('7', '♥'), C('7', '♦'), J('jk')]) }];
+  s.hands[0] = [C('7', '♥', 'dup'), C('7', '♣'), C('9', '♠'), C('2', '♠')];
+  assert(!G.applyAction(s, 0, { type: 'swap', meldId: 'm1', cardId: 'dup' }).ok);
+  assert(G.applyAction(s, 0, { type: 'swap', meldId: 'm1', cardId: '7♣' }).ok);
+});
+t('niz sa džokerom: bodovi i nema K-A-2', () => {
+  assert.equal(G.analyze([C('Q', '♠'), C('K', '♠'), J('j1')]).value, 31);
+  assert(!G.analyze([C('K', '♠'), C('A', '♠'), C('2', '♠'), J('j1')]));
+});
+t('neotvoren igrač na kraju runde dobija 100, otvoren zbir karata', () => {
+  const s = mk(); s.opened = [true, true, false]; s.hands[0] = [C('9', '♣')]; s.hands[1] = [C('K', '♥'), C('A', '♦')]; s.hands[2] = [C('2', '♥')];
+  const r = G.applyAction(s, 0, { type: 'discard', cardId: '9♣' }); assert(r.ok);
+  assert.deepEqual(r.state.result.points, [0, 21, 100]);
+});
 console.log(`\n${n} testova prošlo.`);

@@ -11,7 +11,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' }, pingInterval: 10000, pingTimeout: 20000, maxHttpBufferSize: 1e5 });
 app.disable('x-powered-by');
-app.use(express.static(path.join(__dirname, 'public'), { maxAge: '5m' }));
+app.use(express.static(path.join(__dirname, 'public'), { maxAge: 0, etag: true }));
 
 const rooms = new Map();
 const MAX_ROOMS = 300, MAX_PLAYERS = 4;
@@ -114,7 +114,7 @@ function onTimeout(room, key) {
     const act = B.nextAction(cur, p, 'medium'), r = G.applyAction(cur, p, act);
     if (!r.ok) break; cur = r.state;
   }
-  cur.log.push(`(${cur.names[p]} nije stigao — odigrano automatski)`);
+  cur.log.push(`(${cur.names[p]} nije stigao, odigrano automatski)`);
   room.state = cur; emitRoom(room); schedule(room);
 }
 

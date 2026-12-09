@@ -18,7 +18,7 @@ let deadlineLocal = null, lastTurnKey = '', prevCounts = null;
 let soundOn = LS.get('remi.sound', '1') !== '0', ac = null;
 
 /* ---------- pomoćno ---------- */
-function show(id) { document.querySelectorAll('.screen').forEach(x => x.classList.remove('active')); $(id).classList.add('active'); window.scrollTo(0, 0); }
+function show(id) { const cur = document.querySelector('.screen.active'); if (cur && cur.id === id) return; document.querySelectorAll('.screen').forEach(x => x.classList.remove('active')); $(id).classList.add('active'); window.scrollTo(0, 0); }
 let toastT; function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2800); }
 function beep(f, d = .08, type = 'sine', v = .04) {
   if (!soundOn) return;
@@ -90,7 +90,7 @@ function render() {
 
   const top = game.discard[game.discard.length - 1];
   const canTake = myTurn && game.phase === 'draw' && G.canUseDiscard(game, me);
-  $('draw-discard').innerHTML = top ? cardHTML(top) : '<span class="empty">—</span>';
+  $('draw-discard').innerHTML = top ? cardHTML(top) : '<span class="empty">prazno</span>';
   $('draw-discard').className = 'pile discard-pile' + (canTake ? ' glow' : '') + (myTurn && game.phase === 'draw' ? ' ready' : '');
   $('draw-stock').className = 'pile back-card' + (myTurn && game.phase === 'draw' ? ' glow ready' : '');
   $('draw-stock').disabled = $('draw-discard').disabled = !(myTurn && game.phase === 'draw');
@@ -116,7 +116,7 @@ function render() {
   let msg;
   if (game.phase === 'roundOver') msg = 'Runda je završena.';
   else if (!myTurn) msg = `Na potezu je ${meta(game.turn).name}…`;
-  else if (game.phase === 'draw') msg = 'Tvoj potez — izvuci kartu iz špila' + (canTake ? ' ili uzmi odbačenu (svijetli — možeš je iskoristiti).' : '.');
+  else if (game.phase === 'draw') msg = 'Tvoj potez: izvuci kartu iz špila' + (canTake ? ' ili uzmi odbačenu (svijetli, možeš je iskoristiti).' : '.');
   else if (game.mustUse.some(id => ids.has(id))) msg = 'Moraš iskoristiti označenu kartu (u kombinaciji ili na stolu), pa odbaci jednu.';
   else if (!game.opened[me]) msg = 'Za otvaranje treba 51+ bodova: dodaj kombinacije u otvaranje, ili odbaci kartu.';
   else msg = 'Iznesi kombinacije, dodaj karte na sto, pa odbaci jednu kartu.';
@@ -127,6 +127,7 @@ function render() {
   $('meld-btn').disabled = !(play && validSel);
   $('meld-btn').textContent = game.opened[me] ? 'Položi kombinaciju' : 'Dodaj u otvaranje';
   $('discard-btn').disabled = !(play && sel.length === 1);
+  $('mv-left').disabled = $('mv-right').disabled = selected.size !== 1;
   $('undo-btn').disabled = !(play && (game.canUndo || staged.length));
   $('game-log').textContent = game.log.slice(-4).join('  ·  ');
   renderRoundModal();
@@ -161,14 +162,14 @@ function renderRoundModal() {
   let html = '';
   if (over) {
     html += `<h2>${game.gameOver ? 'Kraj partije' : `Runda ${game.round} završena`}</h2>`;
-    html += `<p class="muted">${r.winner === null ? 'Neriješeno — nestalo je karata.' : `${esc(game.names[r.winner])} je zatvorio rundu${r.fromHand ? ' <b style="color:var(--gold)">iz ruke — dupli bodovi!</b>' : '.'}`}</p>`;
+    html += `<p class="muted">${r.winner === null ? 'Neriješeno, nestalo je karata.' : `${esc(game.names[r.winner])} je zatvorio rundu${r.fromHand ? ' <b style="color:var(--gold)">iz ruke, dupli bodovi!</b>' : '.'}`}</p>`;
     if (game.gameOver) html += `<div class="champ">🏆 ${esc(game.names[game.champion])} pobjeđuje${game.championTied ? ' (izjednačeno)' : ''}!</div>`;
   } else html += '<button class="modal-x" data-close="round-modal">✕</button><h2>Bodovi</h2><p class="muted">Pobjeđuje ko ima najmanje bodova.</p>';
   html += `<table class="score-table"><tr><th>Runda</th>${game.names.map(x => `<th>${esc(x)}</th>`).join('')}</tr>`
     + game.history.map(h => `<tr><td>${h.round}${h.fromHand ? ' ×2' : ''}</td>${h.points.map((p, i) => `<td class="${h.winner === i ? 'win' : ''}">${p}</td>`).join('')}</tr>`).join('')
     + `<tr class="total"><td>Ukupno</td>${game.scores.map(x => `<td>${x}</td>`).join('')}</tr></table>`;
   if (over) {
-    html += '<div class="leftovers">' + game.hands.map((h, i) => (h.length ? `<div class="leftover"><b>${esc(game.names[i])}</b> — ${game.opened[i] ? 'u ruci' : 'nije se otvorio (kazna 100)'}<div class="row">${h.map(c => cardHTML(c, 'sm')).join('')}</div></div>` : '')).join('') + '</div>';
+    html += '<div class="leftovers">' + game.hands.map((h, i) => (h.length ? `<div class="leftover"><b>${esc(game.names[i])}</b>: ${game.opened[i] ? 'u ruci' : 'nije se otvorio (kazna 100)'}<div class="row">${h.map(c => cardHTML(c, 'sm')).join('')}</div></div>` : '')).join('') + '</div>';
     html += '<div class="modal-actions">';
     if (!game.gameOver) {
       const waiting = game.names.filter((_, i) => !game.ready[i] && !meta(i).bot).map(x => esc(x));
@@ -235,10 +236,13 @@ $('meld-area').addEventListener('click', e => {
     if (ids.length === 1 && G.canSwap(meld, cards[0])) return act({ type: 'swap', meldId: meld.id, cardId: ids[0] });
     return toast('Za zamjenu džokera označi tačno onu kartu koju džoker predstavlja (ista boja i rang).');
   }
-  if (!G.canLayoff(meld, cards) && ids.length === 1 && G.canSwap(meld, cards[0])) return toast('Ta karta zamjenjuje džokera — klikni direktno na džokera.');
+  if (!G.canLayoff(meld, cards) && ids.length === 1 && G.canSwap(meld, cards[0])) return toast('Ta karta zamjenjuje džokera. Klikni direktno na džokera.');
   const r = el.getBoundingClientRect();
   act({ type: 'layoff', meldId: meld.id, cardIds: ids, side: (e.clientX - r.left) < r.width * .4 ? 'low' : 'high' });
 });
+function moveSel(d) { const ids = [...selected]; if (ids.length !== 1) return; const i = order.indexOf(ids[0]), j = i + d; if (j < 0 || j >= order.length) return; [order[i], order[j]] = [order[j], order[i]]; render(); }
+$('mv-left').onclick = () => moveSel(-1); $('mv-right').onclick = () => moveSel(1);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('rules-modal').hidden = true; if (scoresOpen) { scoresOpen = false; renderRoundModal(); } } });
 ['suit', 'rank', 'group'].forEach(k => { $('sort-' + k).onclick = () => { if (game) { sortHand(k); render(); } }; });
 document.addEventListener('click', e => {
   const c = e.target.closest('[data-close]'); if (c) { if (c.dataset.close === 'round-modal') scoresOpen = false; $(c.dataset.close).hidden = true; if (c.dataset.close === 'round-modal') renderRoundModal(); }
@@ -301,12 +305,14 @@ function refreshResume() { $('resume-box').hidden = !LS.get('remi.solo', null); 
 function loadSession() { try { return JSON.parse(LS.get('remi.session', 'null')); } catch { return null; } }
 function saveSession(s) { session = s; s ? LS.set('remi.session', JSON.stringify(s)) : LS.del('remi.session'); }
 function connBanner(on) { $('conn-banner').classList.toggle('show', on); }
+function setNet(ok) { const el = $('net-status'); if (!el) return; el.textContent = ok ? 'Server povezan' : 'Server se budi, sačekaj koji trenutak…'; el.className = 'net-status' + (ok ? ' ok' : ''); }
 function initSocket() {
   if (typeof io !== 'function') return;
+  setNet(false);
   sock = io({ reconnection: true, reconnectionDelay: 800, reconnectionDelayMax: 5000 });
-  sock.on('connect', () => { connBanner(false); if (session) sock.emit('rejoin', session); });
-  sock.on('disconnect', () => { if (mode === 'online') connBanner(true); });
-  sock.on('connect_error', () => { if (mode === 'online') connBanner(true); });
+  sock.on('connect', () => { setNet(true); connBanner(false); if (session) sock.emit('rejoin', session); });
+  sock.on('disconnect', () => { setNet(false); if (mode === 'online') connBanner(true); });
+  sock.on('connect_error', () => { setNet(false); if (mode === 'online') connBanner(true); });
   sock.on('joined', d => { saveSession({ code: d.code, pid: d.pid }); mode = 'online'; });
   sock.on('rejoin-failed', () => { saveSession(null); if (mode === 'online') { toast('Soba više ne postoji.'); exitToHome(false); } });
   sock.on('kicked', () => { saveSession(null); toast('Domaćin te je uklonio iz sobe.'); exitToHome(false); });
@@ -339,7 +345,7 @@ $('players-list').addEventListener('click', e => { const b = e.target.closest('[
 const sendSettings = () => sock.emit('set-settings', { limit: Number($('set-limit').value), turnTime: Number($('set-time').value) });
 $('set-limit').onchange = $('set-time').onchange = sendSettings;
 $('add-bot').onclick = () => sock.emit('add-bot', { level: $('add-level').value });
-const needSock = () => { if (!sock) { toast('Online igra nije dostupna (nema veze sa serverom).'); return false; } return true; };
+const needSock = () => { if (!sock || !sock.connected) { toast('Server se još budi ili nema veze. Probaj za par sekundi.'); return false; } return true; };
 $('create-room').onclick = () => { if (!needSock()) return; LS.set('remi.name', nameInput.value.trim()); sock.emit('create-room', { name: myName() }); };
 $('join-room').onclick = () => { if (!needSock()) return; const code = $('join-code').value.trim(); if (code.length < 5) return toast('Upiši kod sobe od 5 znakova.'); LS.set('remi.name', nameInput.value.trim()); sock.emit('join-room', { code, name: myName() }); };
 $('join-code').addEventListener('keydown', e => { if (e.key === 'Enter') $('join-room').click(); });

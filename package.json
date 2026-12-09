@@ -1,7 +1,7 @@
 {
   "name": "remi-online",
-  "version": "2.0.0",
-  "description": "Remi (rummy 51) — solo protiv botova i online multiplayer",
+  "version": "2.1.0",
+  "description": "Remi (rummy 51): solo protiv botova i online multiplayer",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
